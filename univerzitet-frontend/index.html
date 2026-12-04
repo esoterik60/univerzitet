@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Univerzitet - Sistem za upravljanje</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 Univerzitet - Sistem za upravljanje</h1>
+            <nav>
+                <button class="nav-btn active" data-tab="studenti">Studenti</button>
+                <button class="nav-btn" data-tab="predmeti">Predmeti</button>
+                <button class="nav-btn" data-tab="smerovi">Smerovi</button>
+                <button class="nav-btn" data-tab="statistika">Statistika</button>
+            </nav>
+        </header>
+
+        <!-- Studenti Tab -->
+        <div id="studenti" class="tab-content active">
+            <div class="section-header">
+                <h2>Studenti</h2>
+                <button class="btn btn-primary" onclick="showAddStudentModal()">+ Dodaj studenta</button>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="searchStudent" placeholder="Pretraži studente po imenu..." onkeyup="searchStudenti()">
+            </div>
+
+            <div class="filter-box">
+                <label>Filtriraj po smeru:</label>
+                <select id="filterSmer" onchange="filterStudentiBySmjer()">
+                    <option value="">Svi smerovi</option>
+                </select>
+            </div>
+
+            <table id="studentiTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ime</th>
+                        <th>Smer</th>
+                        <th>Broj godina</th>
+                        <th>Ocene</th>
+                        <th>Prosek</th>
+                        <th>Akcije</th>
+                    </tr>
+                </thead>
+                <tbody id="studentiTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Predmeti Tab -->
+        <div id="predmeti" class="tab-content">
+            <div class="section-header">
+                <h2>Predmeti</h2>
+                <button class="btn btn-primary" onclick="showAddPredmetModal()">+ Dodaj predmet</button>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="searchPredmet" placeholder="Pretraži predmete po nazivu..." onkeyup="searchPredmeti()">
+            </div>
+
+            <div class="filter-box">
+                <label>Filtriraj:</label>
+                <select id="filterPredmet" onchange="filterPredmeti()">
+                    <option value="">Svi predmeti</option>
+                    <option value="obavezni">Samo obavezni (>7 poena)</option>
+                    <option value="godina1">Prva godina</option>
+                    <option value="godina2">Druga godina</option>
+                </select>
+            </div>
+
+            <table id="predmetiTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Naziv</th>
+                        <th>Broj poena</th>
+                        <th>Godina</th>
+                        <th>Obavezan</th>
+                        <th>Akcije</th>
+                    </tr>
+                </thead>
+                <tbody id="predmetiTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Smerovi Tab -->
+        <div id="smerovi" class="tab-content">
+            <div class="section-header">
+                <h2>Smerovi</h2>
+                <button class="btn btn-primary" onclick="showAddSmerModal()">+ Dodaj smer</button>
+            </div>
+
+            <div id="smeroviGrid" class="grid">
+            </div>
+        </div>
+
+        <!-- Statistika Tab -->
+        <div id="statistika" class="tab-content">
+            <h2>Statistika</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>📊 Ukupno studenata</h3>
+                    <p class="stat-number" id="totalStudents">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>📚 Ukupno predmeta</h3>
+                    <p class="stat-number" id="totalPredmeti">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>🎯 Ukupno smerova</h3>
+                    <p class="stat-number" id="totalSmerovi">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>⭐ Prosečna ocena</h3>
+                    <p class="stat-number" id="avgGrade">0.00</p>
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <h3>🏆 Najbolji student</h3>
+                <div id="bestStudent" class="best-student-card">
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <h3>🎓 Brucoši (19 godina)</h3>
+                <div id="brucosiList" class="brucosi-list">
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <h3>📋 Obavezni predmeti (>7 poena)</h3>
+                <div id="obavezniList" class="predmeti-list">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal za dodavanje studenta -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeStudentModal()">&times;</span>
+            <h2 id="studentModalTitle">Dodaj studenta</h2>
+            <form id="studentForm" onsubmit="saveStudent(event)">
+                <input type="hidden" id="studentId">
+
+                <label>Ime i prezime:</label>
+                <input type="text" id="studentIme" required>
+
+                <label>Broj godina:</label>
+                <input type="number" id="studentBrojGodina" min="18" max="30" required>
+
+                <label>Smer:</label>
+                <select id="studentSmer" required>
+                    <option value="">Izaberi smer</option>
+                </select>
+
+                <label>Ocene (odvojene zarezom):</label>
+                <input type="text" id="studentOcene" placeholder="npr. 9, 8.5, 10" required>
+
+                <div class="modal-buttons">
+                    <button type="submit" class="btn btn-primary">Sačuvaj</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeStudentModal()">Otkaži</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal za dodavanje predmeta -->
+    <div id="predmetModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePredmetModal()">&times;</span>
+            <h2 id="predmetModalTitle">Dodaj predmet</h2>
+            <form id="predmetForm" onsubmit="savePredmet(event)">
+                <input type="hidden" id="predmetId">
+
+                <label>Naziv predmeta:</label>
+                <input type="text" id="predmetNaziv" required>
+
+                <label>Broj poena (ESPB):</label>
+                <input type="number" id="predmetPoena" min="1" max="12" required>
+
+                <label>Godina studija:</label>
+                <select id="predmetGodina" required>
+                    <option value="1">Prva godina</option>
+                    <option value="2">Druga godina</option>
+                    <option value="3">Treća godina</option>
+                    <option value="4">Četvrta godina</option>
+                </select>
+
+                <label>Smer:</label>
+                <select id="predmetSmer" required>
+                    <option value="">Izaberi smer</option>
+                </select>
+
+                <div class="modal-buttons">
+                    <button type="submit" class="btn btn-primary">Sačuvaj</button>
+                    <button type="button" class="btn btn-secondary" onclick="closePredmetModal()">Otkaži</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal za dodavanje smera -->
+    <div id="smerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSmerModal()">&times;</span>
+            <h2>Dodaj smer</h2>
+            <form id="smerForm" onsubmit="saveSmer(event)">
+                <label>Naziv smera:</label>
+                <input type="text" id="smerNaziv" required>
+
+                <label>Departman:</label>
+                <select id="smerDepartman" required>
+                    <option value="">Izaberi departman</option>
+                </select>
+
+                <div class="modal-buttons">
+                    <button type="submit" class="btn btn-primary">Sačuvaj</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeSmerModal()">Otkaži</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
