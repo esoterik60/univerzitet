@@ -51,7 +51,10 @@ async function fetchJson(path, options) {
     if (!response.ok) {
         throw new Error(`Request failed with status ${response.status}`);
     }
-    return response.status === 204 ? null : response.json();
+
+    // DELETE endpoints answer with 200 and an empty body, so parse only when needed.
+    const body = await response.text();
+    return body ? JSON.parse(body) : null;
 }
 
 function setOffline(isOffline) {
