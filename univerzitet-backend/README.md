@@ -1,110 +1,108 @@
-# 🎓 Univerzitet Backend - Spring Boot REST API
+# 🎓 University Backend - Spring Boot REST API
 
-Backend aplikacija za sistem upravljanja univerzitetom.
+Backend application for the university management system.
 
-## 📋 Sadržaj
+## 📋 Stack
 
 - Spring Boot 3.2.0
 - Spring Data JPA
-- H2 In-Memory baza podataka
-- REST API sa CORS podrškom
+- H2 in-memory database
+- REST API with CORS enabled
+- JUnit 5 + MockMvc test suite (51 tests)
 
-## 🚀 Pokretanje
+## 🚀 Running
 
-### Preduslov
-- Java 17 ili novija verzija
-- Maven
+### Prerequisites
+- Java 17 or newer
+- Maven (or use the included Maven wrapper)
 
-### Koraci:
+### Steps
 
 ```bash
-# Kompiluj projekat
-mvn clean install
+# Run the tests
+./mvnw test
 
-# Pokreni aplikaciju
-mvn spring-boot:run
+# Start the application
+./mvnw spring-boot:run
 ```
 
-Backend će biti dostupan na: **http://localhost:8080**
+On Windows use `mvnw.cmd test` / `mvnw.cmd spring-boot:run`.
 
-## 📡 API Endpoints
+The backend is available at: **http://localhost:8080**
 
-### Studenti
-- `GET /api/studenti` - Svi studenti
-- `GET /api/studenti/{id}` - Student po ID-u
-- `POST /api/studenti` - Dodaj studenta
-- `PUT /api/studenti/{id}` - Izmeni studenta
-- `DELETE /api/studenti/{id}` - Obriši studenta
-- `GET /api/studenti/brucosi` - Brucoši (19 godina)
-- `GET /api/studenti/najbolji` - Najbolji student
-- `GET /api/studenti/search?ime={ime}` - Pretraži
+## 📡 API endpoints
 
-### Predmeti
-- `GET /api/predmeti` - Svi predmeti
-- `GET /api/predmeti/{id}` - Predmet po ID-u
-- `POST /api/predmeti` - Dodaj predmet
-- `PUT /api/predmeti/{id}` - Izmeni predmet
-- `DELETE /api/predmeti/{id}` - Obriši predmet
-- `GET /api/predmeti/obavezni` - Obavezni predmeti (>7 ESPB)
-- `GET /api/predmeti/search?naziv={naziv}` - Pretraži
+### Students
+- `GET /api/studenti` - all students
+- `GET /api/studenti/{id}` - student by ID
+- `POST /api/studenti` - create a student
+- `PUT /api/studenti/{id}` - update a student
+- `DELETE /api/studenti/{id}` - delete a student
+- `GET /api/studenti/brucosi` - first-year students (age 19)
+- `GET /api/studenti/najbolji` - best student by GPA
+- `GET /api/studenti/search?ime={ime}` - search by name
+- `GET /api/studenti/smer/{smerId}` - students of one programme
 
-### Smerovi
-- `GET /api/smerovi` - Svi smerovi
-- `POST /api/smerovi` - Dodaj smer
-- `DELETE /api/smerovi/{id}` - Obriši smer
+### Courses
+- `GET /api/predmeti` - all courses
+- `GET /api/predmeti/{id}` - course by ID
+- `POST /api/predmeti` - create a course
+- `PUT /api/predmeti/{id}` - update a course
+- `DELETE /api/predmeti/{id}` - delete a course
+- `GET /api/predmeti/obavezni` - mandatory courses (more than 7 ECTS)
+- `GET /api/predmeti/search?naziv={naziv}` - search by title
+- `GET /api/predmeti/godina/{godina}` - courses of a study year
 
-### Departmani
-- `GET /api/departmani` - Svi departmani
-- `POST /api/departmani` - Dodaj departman
+### Study programmes and departments
+- `GET /api/smerovi` - all study programmes
+- `POST /api/smerovi` - create a programme
+- `DELETE /api/smerovi/{id}` - delete a programme
+- `GET /api/departmani` - all departments
+- `POST /api/departmani` - create a department
 
-## 🗄️ H2 Console
+## 🗄️ H2 console
 
-Pristup bazi podataka:
 - URL: http://localhost:8080/h2-console
 - JDBC URL: `jdbc:h2:mem:univerzitetdb`
 - Username: `sa`
-- Password: (ostavi prazno)
+- Password: (leave empty)
 
-## 📊 Test podaci
+## 📊 Seed data
 
-Aplikacija automatski učitava test podatke pri pokretanju:
-- 3 departmana (PMF - Matematika, PMF - Biologija, FON)
-- 3 smera (IT, Primenjena matematika, Molekularna biologija)
-- 6 studenata
-- 7 predmeta
+Loaded automatically at startup:
+- 3 departments, 3 study programmes
+- 6 students, 7 courses
 
-## 📁 Struktura
+## 🧪 Tests
+
+```bash
+./mvnw test
+```
+
+Unit tests cover the model rules (GPA calculation, mandatory course threshold); integration tests use MockMvc against every endpoint, including 404 paths, search and filters. Tests run against a separate H2 database. See `../TESTING.md`.
+
+## 📁 Structure
 
 ```
 src/
 ├── main/
 │   ├── java/com/univerzitet/
 │   │   ├── UniverzitetApplication.java
-│   │   ├── config/
-│   │   │   └── DataLoader.java
-│   │   ├── controller/
-│   │   │   ├── DepartmanController.java
-│   │   │   ├── PredmetController.java
-│   │   │   ├── SmerController.java
-│   │   │   └── StudentController.java
-│   │   ├── model/
-│   │   │   ├── Departman.java
-│   │   │   ├── Predmet.java
-│   │   │   ├── Smer.java
-│   │   │   └── Student.java
-│   │   └── repository/
-│   │       ├── DepartmanRepository.java
-│   │       ├── PredmetRepository.java
-│   │       ├── SmerRepository.java
-│   │       └── StudentRepository.java
-│   └── resources/
-│       └── application.properties
-└── pom.xml
+│   │   ├── config/DataLoader.java
+│   │   ├── controller/  (4 REST controllers)
+│   │   ├── model/       (4 JPA entities)
+│   │   └── repository/  (4 Spring Data repositories)
+│   └── resources/application.properties
+└── test/
+    ├── java/com/univerzitet/
+    │   ├── api/         (MockMvc integration tests)
+    │   └── model/       (unit tests)
+    └── resources/application.properties
 ```
 
-## ⚙️ Konfiguracija
+## ⚙️ Configuration
 
-Izmeni `src/main/resources/application.properties` za dodatne postavke:
+Edit `src/main/resources/application.properties`:
 - Port: `server.port=8080`
-- Baza podataka: `spring.datasource.url`
+- Database: `spring.datasource.url`
 - CORS: `spring.web.cors.allowed-origins`

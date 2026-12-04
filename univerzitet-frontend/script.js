@@ -5,36 +5,36 @@ let predmeti = [];
 let smerovi = [];
 let departmani = [];
 
-// Inicijalizacija aplikacije
-document.addEventListener('DOMContentLoaded', function() {
+/* ------------------------------------------------------------------ boot */
+
+document.addEventListener('DOMContentLoaded', function () {
     setupNavigation();
     loadAllData();
 });
 
-// Navigacija između tabova
 function setupNavigation() {
-    const navButtons = document.querySelectorAll('.nav-btn');
-    navButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const targetTab = this.getAttribute('data-tab');
-            switchTab(targetTab);
+    document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            switchTab(this.getAttribute('data-tab'));
         });
     });
 }
 
 function switchTab(tabName) {
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-
-    document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
-    document.getElementById(tabName).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+    });
+    document.querySelectorAll('.tab-content').forEach(function (tab) {
+        tab.classList.toggle('active', tab.id === tabName);
+    });
 
     if (tabName === 'statistika') {
         loadStatistics();
     }
 }
 
-// Učitavanje svih podataka
+/* ------------------------------------------------------------- data load */
+
 async function loadAllData() {
     await Promise.all([
         loadStudenti(),
@@ -46,551 +46,634 @@ async function loadAllData() {
     populateDropdowns();
 }
 
+async function fetchJson(path, options) {
+    const response = await fetch(`${API_URL}${path}`, options);
+    if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+    }
+    return response.status === 204 ? null : response.json();
+}
+
+function setOffline(isOffline) {
+    const banner = document.getElementById('offlineBanner');
+    if (banner) {
+        banner.hidden = !isOffline;
+    }
+}
+
 async function loadStudenti() {
     try {
-        const response = await fetch(`${API_URL}/studenti`);
-        studenti = await response.json();
+        studenti = await fetchJson('/studenti');
+        setOffline(false);
         displayStudenti(studenti);
     } catch (error) {
-        console.error('Greška pri učitavanju studenata:', error);
-        alert('Greška pri učitavanju studenata. Proverite da li je backend pokrenut na portu 8080.');
+        console.error('Failed to load students:', error);
+        setOffline(true);
+        displayStudenti([]);
     }
 }
 
 async function loadPredmeti() {
     try {
-        const response = await fetch(`${API_URL}/predmeti`);
-        predmeti = await response.json();
+        predmeti = await fetchJson('/predmeti');
         displayPredmeti(predmeti);
     } catch (error) {
-        console.error('Greška pri učitavanju predmeta:', error);
+        console.error('Failed to load courses:', error);
+        displayPredmeti([]);
     }
 }
 
 async function loadSmerovi() {
     try {
-        const response = await fetch(`${API_URL}/smerovi`);
-        smerovi = await response.json();
+        smerovi = await fetchJson('/smerovi');
         displaySmerovi(smerovi);
     } catch (error) {
-        console.error('Greška pri učitavanju smerova:', error);
+        console.error('Failed to load study programmes:', error);
+        displaySmerovi([]);
     }
 }
 
 async function loadDepartmani() {
     try {
-        const response = await fetch(`${API_URL}/departmani`);
-        departmani = await response.json();
+        departmani = await fetchJson('/departmani');
     } catch (error) {
-        console.error('Greška pri učitavanju departmana:', error);
+        console.error('Failed to load departments:', error);
     }
 }
 
-// Prikaz studenata
-function displayStudenti(studentiList) {
+/* --------------------------------------------------------------- render */
+
+function displayStudenti(list) {
     const tbody = document.getElementById('studentiTableBody');
     tbody.innerHTML = '';
 
-    studentiList.forEach(student => {
-        const prosek = calculateProsek(student.ocene);
-        const smerNaziv = student.smer ? student.smer.naziv : 'Nema';
+    if (list.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No student records match this view.</td></tr>';
+        updateCount('studentiCount', 0);
+        return;
+    }
 
-        const row = `
+    list.forEach(function (student) {
+        const prosek = calculateProsek(student.ocene);
+        const smerNaziv = student.smer ? student.smer.naziv : 'Unassigned';
+        const gpaClass = prosek >= 9 ? 'gpa gpa-high' : (prosek < 8 ? 'gpa gpa-low' : 'gpa');
+        const grades = (student.ocene || [])
+            .map(function (ocena) { return `<span class="grade-chip">${ocena}</span>`; })
+            .join('');
+
+        tbody.innerHTML += `
             <tr>
-                <td>${student.id}</td>
-                <td><strong>${student.ime}</strong></td>
-                <td>${smerNaziv}</td>
+                <td class="muted">${student.id}</td>
+                <td><span class="student-name">${escapeHtml(student.ime)}</span></td>
+                <td>${student.smer
+                    ? `<span class="programme-tag">${escapeHtml(smerNaziv)}</span>`
+                    : '<span class="muted">Unassigned</span>'}</td>
                 <td>${student.brojGodina}</td>
-                <td>${student.ocene.join(', ')}</td>
-                <td><strong>${prosek.toFixed(2)}</strong></td>
+                <td><div class="grade-list">${grades}</div></td>
+                <td><span class="${gpaClass}">${prosek.toFixed(2)}</span></td>
                 <td>
                     <div class="action-buttons">
-                        <button class="btn btn-edit" onclick="editStudent(${student.id})">✏️ Izmeni</button>
-                        <button class="btn btn-delete" onclick="deleteStudent(${student.id})">🗑️ Obriši</button>
+                        <button class="btn btn-edit" onclick="editStudent(${student.id})">Edit</button>
+                        <button class="btn btn-delete" onclick="deleteStudent(${student.id})">Delete</button>
                     </div>
                 </td>
             </tr>
         `;
-        tbody.innerHTML += row;
     });
+
+    updateCount('studentiCount', list.length);
 }
 
-// Prikaz predmeta
-function displayPredmeti(predmetiList) {
+function displayPredmeti(list) {
     const tbody = document.getElementById('predmetiTableBody');
     tbody.innerHTML = '';
 
-    predmetiList.forEach(predmet => {
+    if (list.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No courses match this view.</td></tr>';
+        updateCount('predmetiCount', 0);
+        return;
+    }
+
+    list.forEach(function (predmet) {
         const obavezan = predmet.brojPoena > 7;
         const badge = obavezan
-            ? '<span class="badge badge-success">DA</span>'
-            : '<span class="badge badge-warning">NE</span>';
+            ? '<span class="badge badge-success">Mandatory</span>'
+            : '<span class="badge badge-warning">Elective</span>';
 
-        const row = `
+        tbody.innerHTML += `
             <tr>
-                <td>${predmet.id}</td>
-                <td><strong>${predmet.naziv}</strong></td>
-                <td>${predmet.brojPoena} ESPB</td>
-                <td>${predmet.godina}. godina</td>
+                <td class="muted">${predmet.id}</td>
+                <td><span class="student-name">${escapeHtml(predmet.naziv)}</span></td>
+                <td>${predmet.brojPoena} ECTS</td>
+                <td>Year ${predmet.godina}</td>
                 <td>${badge}</td>
                 <td>
                     <div class="action-buttons">
-                        <button class="btn btn-edit" onclick="editPredmet(${predmet.id})">✏️ Izmeni</button>
-                        <button class="btn btn-delete" onclick="deletePredmet(${predmet.id})">🗑️ Obriši</button>
+                        <button class="btn btn-edit" onclick="editPredmet(${predmet.id})">Edit</button>
+                        <button class="btn btn-delete" onclick="deletePredmet(${predmet.id})">Delete</button>
                     </div>
                 </td>
             </tr>
         `;
-        tbody.innerHTML += row;
     });
+
+    updateCount('predmetiCount', list.length);
 }
 
-// Prikaz smerova
-function displaySmerovi(smeroviList) {
+function displaySmerovi(list) {
     const grid = document.getElementById('smeroviGrid');
     grid.innerHTML = '';
 
-    smeroviList.forEach(smer => {
-        const departmanNaziv = smer.departman ? smer.departman.naziv : 'Nema departman';
-        const brojStudenata = studenti.filter(s => s.smer && s.smer.id === smer.id).length;
-        const brojPredmeta = predmeti.filter(p => p.smer && p.smer.id === smer.id).length;
+    if (list.length === 0) {
+        grid.innerHTML = '<p class="is-empty">No study programmes have been created yet.</p>';
+        return;
+    }
 
-        const card = `
-            <div class="card">
-                <h3>📚 ${smer.naziv}</h3>
-                <p><strong>Departman:</strong> ${departmanNaziv}</p>
-                <p><strong>Broj studenata:</strong> ${brojStudenata}</p>
-                <p><strong>Broj predmeta:</strong> ${brojPredmeta}</p>
-                <div class="action-buttons" style="margin-top: 15px;">
-                    <button class="btn btn-delete" onclick="deleteSmer(${smer.id})">🗑️ Obriši</button>
+    list.forEach(function (smer) {
+        const departmanNaziv = smer.departman ? smer.departman.naziv : 'No department';
+        const brojStudenata = studenti.filter(function (s) { return s.smer && s.smer.id === smer.id; }).length;
+        const brojPredmeta = predmeti.filter(function (p) { return p.smer && p.smer.id === smer.id; }).length;
+
+        grid.innerHTML += `
+            <article class="card">
+                <h3>${escapeHtml(smer.naziv)}</h3>
+                <p class="card-department">${escapeHtml(departmanNaziv)}</p>
+                <div class="card-metrics">
+                    <div>
+                        <span class="metric-value">${brojStudenata}</span>
+                        <span class="metric-label">Students</span>
+                    </div>
+                    <div>
+                        <span class="metric-value">${brojPredmeta}</span>
+                        <span class="metric-label">Courses</span>
+                    </div>
                 </div>
-            </div>
+                <div class="action-buttons">
+                    <button class="btn btn-delete" onclick="deleteSmer(${smer.id})">Delete programme</button>
+                </div>
+            </article>
         `;
-        grid.innerHTML += card;
     });
 }
 
-// Popunjavanje dropdown menija
+function updateCount(elementId, count) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.textContent = `${count} ${count === 1 ? 'record' : 'records'}`;
+    }
+}
+
+/* ------------------------------------------------------------ dropdowns */
+
 function populateDropdowns() {
-    // Smerovi dropdown za studente
     const studentSmerSelect = document.getElementById('studentSmer');
     const predmetSmerSelect = document.getElementById('predmetSmer');
     const filterSmerSelect = document.getElementById('filterSmer');
 
-    [studentSmerSelect, predmetSmerSelect, filterSmerSelect].forEach(select => {
+    [studentSmerSelect, predmetSmerSelect].forEach(function (select) {
         const currentValue = select.value;
-        select.innerHTML = '<option value="">Izaberi smer</option>';
-        smerovi.forEach(smer => {
-            select.innerHTML += `<option value="${smer.id}">${smer.naziv}</option>`;
+        select.innerHTML = '<option value="">Select a programme</option>';
+        smerovi.forEach(function (smer) {
+            select.innerHTML += `<option value="${smer.id}">${escapeHtml(smer.naziv)}</option>`;
         });
         select.value = currentValue;
     });
 
-    // Departmani dropdown
-    const smerDepartmanSelect = document.getElementById('smerDepartman');
-    smerDepartmanSelect.innerHTML = '<option value="">Izaberi departman</option>';
-    departmani.forEach(dep => {
-        smerDepartmanSelect.innerHTML += `<option value="${dep.id}">${dep.naziv}</option>`;
+    const currentFilter = filterSmerSelect.value;
+    filterSmerSelect.innerHTML = '<option value="">All programmes</option>';
+    smerovi.forEach(function (smer) {
+        filterSmerSelect.innerHTML += `<option value="${smer.id}">${escapeHtml(smer.naziv)}</option>`;
     });
+    filterSmerSelect.value = currentFilter;
+
+    const smerDepartmanSelect = document.getElementById('smerDepartman');
+    const currentDepartman = smerDepartmanSelect.value;
+    smerDepartmanSelect.innerHTML = '<option value="">Select a department</option>';
+    departmani.forEach(function (dep) {
+        smerDepartmanSelect.innerHTML += `<option value="${dep.id}">${escapeHtml(dep.naziv)}</option>`;
+    });
+    smerDepartmanSelect.value = currentDepartman;
 }
 
-// Pretraga studenata
+/* -------------------------------------------------------- search & filter */
+
 function searchStudenti() {
-    const searchTerm = document.getElementById('searchStudent').value.toLowerCase();
-    const filtered = studenti.filter(s =>
-        s.ime.toLowerCase().includes(searchTerm)
-    );
+    const term = document.getElementById('searchStudent').value.trim().toLowerCase();
+    const filtered = studenti.filter(function (s) {
+        return s.ime.toLowerCase().includes(term);
+    });
     displayStudenti(filtered);
 }
 
-// Filtriranje studenata po smeru
 function filterStudentiBySmjer() {
     const smerId = document.getElementById('filterSmer').value;
     if (smerId === '') {
         displayStudenti(studenti);
-    } else {
-        const filtered = studenti.filter(s =>
-            s.smer && s.smer.id == smerId
-        );
-        displayStudenti(filtered);
+        return;
     }
+    displayStudenti(studenti.filter(function (s) {
+        return s.smer && String(s.smer.id) === smerId;
+    }));
 }
 
-// Pretraga predmeta
 function searchPredmeti() {
-    const searchTerm = document.getElementById('searchPredmet').value.toLowerCase();
-    const filtered = predmeti.filter(p =>
-        p.naziv.toLowerCase().includes(searchTerm)
-    );
+    const term = document.getElementById('searchPredmet').value.trim().toLowerCase();
+    const filtered = predmeti.filter(function (p) {
+        return p.naziv.toLowerCase().includes(term);
+    });
     displayPredmeti(filtered);
 }
 
-// Filtriranje predmeta
 function filterPredmeti() {
     const filterValue = document.getElementById('filterPredmet').value;
     let filtered = predmeti;
 
-    switch(filterValue) {
-        case 'obavezni':
-            filtered = predmeti.filter(p => p.brojPoena > 7);
-            break;
-        case 'godina1':
-            filtered = predmeti.filter(p => p.godina === 1);
-            break;
-        case 'godina2':
-            filtered = predmeti.filter(p => p.godina === 2);
-            break;
+    if (filterValue === 'obavezni') {
+        filtered = predmeti.filter(function (p) { return p.brojPoena > 7; });
+    } else if (filterValue === 'godina1') {
+        filtered = predmeti.filter(function (p) { return p.godina === 1; });
+    } else if (filterValue === 'godina2') {
+        filtered = predmeti.filter(function (p) { return p.godina === 2; });
     }
 
     displayPredmeti(filtered);
 }
 
-// Modal funkcije za studenta
+/* ------------------------------------------------------------- students */
+
 function showAddStudentModal() {
-    document.getElementById('studentModalTitle').textContent = 'Dodaj studenta';
+    document.getElementById('studentModalTitle').textContent = 'New student';
     document.getElementById('studentForm').reset();
     document.getElementById('studentId').value = '';
-    document.getElementById('studentModal').style.display = 'block';
+    openModal('studentModal');
 }
 
 function closeStudentModal() {
-    document.getElementById('studentModal').style.display = 'none';
+    closeModal('studentModal');
 }
 
-async function editStudent(id) {
-    const student = studenti.find(s => s.id === id);
+function editStudent(id) {
+    const student = studenti.find(function (s) { return s.id === id; });
     if (!student) return;
 
-    document.getElementById('studentModalTitle').textContent = 'Izmeni studenta';
+    document.getElementById('studentModalTitle').textContent = 'Edit student';
     document.getElementById('studentId').value = student.id;
     document.getElementById('studentIme').value = student.ime;
     document.getElementById('studentBrojGodina').value = student.brojGodina;
     document.getElementById('studentSmer').value = student.smer ? student.smer.id : '';
-    document.getElementById('studentOcene').value = student.ocene.join(', ');
-    document.getElementById('studentModal').style.display = 'block';
+    document.getElementById('studentOcene').value = (student.ocene || []).join(', ');
+    openModal('studentModal');
 }
 
 async function saveStudent(event) {
     event.preventDefault();
 
     const id = document.getElementById('studentId').value;
-    const ime = document.getElementById('studentIme').value;
-    const brojGodina = parseInt(document.getElementById('studentBrojGodina').value);
+    const ime = document.getElementById('studentIme').value.trim();
+    const brojGodina = parseInt(document.getElementById('studentBrojGodina').value, 10);
     const smerId = document.getElementById('studentSmer').value;
-    const oceneStr = document.getElementById('studentOcene').value;
+    const ocene = document.getElementById('studentOcene').value
+        .split(',')
+        .map(function (o) { return parseFloat(o.trim()); })
+        .filter(function (o) { return !isNaN(o); });
 
-    const ocene = oceneStr.split(',').map(o => parseFloat(o.trim()));
+    if (ocene.length === 0) {
+        showToast('Enter at least one grade.', true);
+        return;
+    }
 
     const studentData = {
-        ime,
-        brojGodina,
-        ocene,
-        smer: smerId ? { id: parseInt(smerId) } : null
+        ime: ime,
+        brojGodina: brojGodina,
+        ocene: ocene,
+        smer: smerId ? { id: parseInt(smerId, 10) } : null
     };
 
     try {
-        let response;
-        if (id) {
-            response = await fetch(`${API_URL}/studenti/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(studentData)
-            });
-        } else {
-            response = await fetch(`${API_URL}/studenti`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(studentData)
-            });
-        }
+        await fetchJson(id ? `/studenti/${id}` : '/studenti', {
+            method: id ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(studentData)
+        });
 
-        if (response.ok) {
-            closeStudentModal();
-            await loadStudenti();
-            alert('Student uspešno sačuvan!');
-        }
+        closeStudentModal();
+        await loadStudenti();
+        await loadSmerovi();
+        showToast(id ? 'Student record updated.' : 'Student enrolled.');
     } catch (error) {
-        console.error('Greška pri čuvanju studenta:', error);
-        alert('Greška pri čuvanju studenta!');
+        console.error('Failed to save student:', error);
+        showToast('The student record could not be saved.', true);
     }
 }
 
 async function deleteStudent(id) {
-    if (!confirm('Da li ste sigurni da želite da obrišete ovog studenta?')) {
+    if (!confirm('Delete this student record? This cannot be undone.')) {
         return;
     }
 
     try {
-        const response = await fetch(`${API_URL}/studenti/${id}`, {
-            method: 'DELETE'
-        });
-
-        if (response.ok) {
-            await loadStudenti();
-            alert('Student uspešno obrisan!');
-        }
+        await fetchJson(`/studenti/${id}`, { method: 'DELETE' });
+        await loadStudenti();
+        await loadSmerovi();
+        showToast('Student record deleted.');
     } catch (error) {
-        console.error('Greška pri brisanju studenta:', error);
-        alert('Greška pri brisanju studenta!');
+        console.error('Failed to delete student:', error);
+        showToast('The student record could not be deleted.', true);
     }
 }
 
-// Modal funkcije za predmet
+/* -------------------------------------------------------------- courses */
+
 function showAddPredmetModal() {
-    document.getElementById('predmetModalTitle').textContent = 'Dodaj predmet';
+    document.getElementById('predmetModalTitle').textContent = 'New course';
     document.getElementById('predmetForm').reset();
     document.getElementById('predmetId').value = '';
-    document.getElementById('predmetModal').style.display = 'block';
+    openModal('predmetModal');
 }
 
 function closePredmetModal() {
-    document.getElementById('predmetModal').style.display = 'none';
+    closeModal('predmetModal');
 }
 
-async function editPredmet(id) {
-    const predmet = predmeti.find(p => p.id === id);
+function editPredmet(id) {
+    const predmet = predmeti.find(function (p) { return p.id === id; });
     if (!predmet) return;
 
-    document.getElementById('predmetModalTitle').textContent = 'Izmeni predmet';
+    document.getElementById('predmetModalTitle').textContent = 'Edit course';
     document.getElementById('predmetId').value = predmet.id;
     document.getElementById('predmetNaziv').value = predmet.naziv;
     document.getElementById('predmetPoena').value = predmet.brojPoena;
     document.getElementById('predmetGodina').value = predmet.godina;
     document.getElementById('predmetSmer').value = predmet.smer ? predmet.smer.id : '';
-    document.getElementById('predmetModal').style.display = 'block';
+    openModal('predmetModal');
 }
 
 async function savePredmet(event) {
     event.preventDefault();
 
     const id = document.getElementById('predmetId').value;
-    const naziv = document.getElementById('predmetNaziv').value;
-    const brojPoena = parseInt(document.getElementById('predmetPoena').value);
-    const godina = parseInt(document.getElementById('predmetGodina').value);
     const smerId = document.getElementById('predmetSmer').value;
 
     const predmetData = {
-        naziv,
-        brojPoena,
-        godina,
-        smer: smerId ? { id: parseInt(smerId) } : null
+        naziv: document.getElementById('predmetNaziv').value.trim(),
+        brojPoena: parseInt(document.getElementById('predmetPoena').value, 10),
+        godina: parseInt(document.getElementById('predmetGodina').value, 10),
+        smer: smerId ? { id: parseInt(smerId, 10) } : null
     };
 
     try {
-        let response;
-        if (id) {
-            response = await fetch(`${API_URL}/predmeti/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(predmetData)
-            });
-        } else {
-            response = await fetch(`${API_URL}/predmeti`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(predmetData)
-            });
-        }
+        await fetchJson(id ? `/predmeti/${id}` : '/predmeti', {
+            method: id ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(predmetData)
+        });
 
-        if (response.ok) {
-            closePredmetModal();
-            await loadPredmeti();
-            alert('Predmet uspešno sačuvan!');
-        }
+        closePredmetModal();
+        await loadPredmeti();
+        await loadSmerovi();
+        showToast(id ? 'Course updated.' : 'Course added to the catalogue.');
     } catch (error) {
-        console.error('Greška pri čuvanju predmeta:', error);
-        alert('Greška pri čuvanju predmeta!');
+        console.error('Failed to save course:', error);
+        showToast('The course could not be saved.', true);
     }
 }
 
 async function deletePredmet(id) {
-    if (!confirm('Da li ste sigurni da želite da obrišete ovaj predmet?')) {
+    if (!confirm('Remove this course from the catalogue?')) {
         return;
     }
 
     try {
-        const response = await fetch(`${API_URL}/predmeti/${id}`, {
-            method: 'DELETE'
-        });
-
-        if (response.ok) {
-            await loadPredmeti();
-            alert('Predmet uspešno obrisan!');
-        }
+        await fetchJson(`/predmeti/${id}`, { method: 'DELETE' });
+        await loadPredmeti();
+        await loadSmerovi();
+        showToast('Course removed.');
     } catch (error) {
-        console.error('Greška pri brisanju predmeta:', error);
-        alert('Greška pri brisanju predmeta!');
+        console.error('Failed to delete course:', error);
+        showToast('The course could not be deleted.', true);
     }
 }
 
-// Modal funkcije za smer
+/* ------------------------------------------------------------ programmes */
+
 function showAddSmerModal() {
     document.getElementById('smerForm').reset();
-    document.getElementById('smerModal').style.display = 'block';
+    openModal('smerModal');
 }
 
 function closeSmerModal() {
-    document.getElementById('smerModal').style.display = 'none';
+    closeModal('smerModal');
 }
 
 async function saveSmer(event) {
     event.preventDefault();
 
-    const naziv = document.getElementById('smerNaziv').value;
     const departmanId = document.getElementById('smerDepartman').value;
-
     const smerData = {
-        naziv,
-        departman: departmanId ? { id: parseInt(departmanId) } : null
+        naziv: document.getElementById('smerNaziv').value.trim(),
+        departman: departmanId ? { id: parseInt(departmanId, 10) } : null
     };
 
     try {
-        const response = await fetch(`${API_URL}/smerovi`, {
+        await fetchJson('/smerovi', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(smerData)
         });
 
-        if (response.ok) {
-            closeSmerModal();
-            await loadSmerovi();
-            populateDropdowns();
-            alert('Smer uspešno sačuvan!');
-        }
+        closeSmerModal();
+        await loadSmerovi();
+        populateDropdowns();
+        showToast('Study programme created.');
     } catch (error) {
-        console.error('Greška pri čuvanju smera:', error);
-        alert('Greška pri čuvanju smera!');
+        console.error('Failed to save study programme:', error);
+        showToast('The study programme could not be saved.', true);
     }
 }
 
 async function deleteSmer(id) {
-    const brojStudenata = studenti.filter(s => s.smer && s.smer.id === id).length;
-    const brojPredmeta = predmeti.filter(p => p.smer && p.smer.id === id).length;
+    const brojStudenata = studenti.filter(function (s) { return s.smer && s.smer.id === id; }).length;
+    const brojPredmeta = predmeti.filter(function (p) { return p.smer && p.smer.id === id; }).length;
 
     if (brojStudenata > 0 || brojPredmeta > 0) {
-        alert(`Ne možete obrisati smer koji ima studente (${brojStudenata}) ili predmete (${brojPredmeta})!`);
+        showToast(`This programme still has ${brojStudenata} student(s) and ${brojPredmeta} course(s). Reassign them first.`, true);
         return;
     }
 
-    if (!confirm('Da li ste sigurni da želite da obrišete ovaj smer?')) {
+    if (!confirm('Delete this study programme?')) {
         return;
     }
 
     try {
-        const response = await fetch(`${API_URL}/smerovi/${id}`, {
-            method: 'DELETE'
-        });
-
-        if (response.ok) {
-            await loadSmerovi();
-            populateDropdowns();
-            alert('Smer uspešno obrisan!');
-        }
+        await fetchJson(`/smerovi/${id}`, { method: 'DELETE' });
+        await loadSmerovi();
+        populateDropdowns();
+        showToast('Study programme deleted.');
     } catch (error) {
-        console.error('Greška pri brisanju smera:', error);
-        alert('Greška pri brisanju smera!');
+        console.error('Failed to delete study programme:', error);
+        showToast('The study programme could not be deleted.', true);
     }
 }
 
-// Statistika
+/* ----------------------------------------------------------- statistics */
+
 async function loadStatistics() {
-    // Ukupno
     document.getElementById('totalStudents').textContent = studenti.length;
     document.getElementById('totalPredmeti').textContent = predmeti.length;
     document.getElementById('totalSmerovi').textContent = smerovi.length;
 
-    // Prosečna ocena
     let totalGrades = 0;
     let gradeCount = 0;
-    studenti.forEach(s => {
-        totalGrades += s.ocene.reduce((a, b) => a + b, 0);
+    studenti.forEach(function (s) {
+        totalGrades += s.ocene.reduce(function (a, b) { return a + b; }, 0);
         gradeCount += s.ocene.length;
     });
-    const avgGrade = gradeCount > 0 ? (totalGrades / gradeCount).toFixed(2) : '0.00';
-    document.getElementById('avgGrade').textContent = avgGrade;
+    document.getElementById('avgGrade').textContent =
+        gradeCount > 0 ? (totalGrades / gradeCount).toFixed(2) : '0.00';
 
-    // Najbolji student
+    await renderBestStudent();
+    await renderBrucosi();
+    await renderObavezni();
+}
+
+async function renderBestStudent() {
+    const container = document.getElementById('bestStudent');
+
     try {
-        const response = await fetch(`${API_URL}/studenti/najbolji`);
-        if (response.ok) {
-            const najbolji = await response.json();
-            const prosek = calculateProsek(najbolji.ocene);
-            document.getElementById('bestStudent').innerHTML = `
-                <h4>🏆 ${najbolji.ime}</h4>
-                <p><strong>Prosek:</strong> ${prosek.toFixed(2)}</p>
-                <p><strong>Smer:</strong> ${najbolji.smer ? najbolji.smer.naziv : 'Nema'}</p>
-                <p><strong>Broj godina:</strong> ${najbolji.brojGodina}</p>
-                <p><strong>Ocene:</strong> ${najbolji.ocene.join(', ')}</p>
-            `;
-        }
+        const najbolji = await fetchJson('/studenti/najbolji');
+        const prosek = calculateProsek(najbolji.ocene);
+
+        container.innerHTML = `
+            <div class="best-avatar">${initials(najbolji.ime)}</div>
+            <div>
+                <div class="best-name">${escapeHtml(najbolji.ime)}</div>
+                <div class="best-detail">${escapeHtml(najbolji.smer ? najbolji.smer.naziv : 'Unassigned')} · Age ${najbolji.brojGodina}</div>
+            </div>
+            <div class="best-figures">
+                <div>
+                    <span class="metric-value">${prosek.toFixed(2)}</span>
+                    <span class="metric-label">GPA</span>
+                </div>
+                <div>
+                    <span class="metric-value">${najbolji.ocene.length}</span>
+                    <span class="metric-label">Grades</span>
+                </div>
+            </div>
+        `;
     } catch (error) {
-        console.error('Greška pri učitavanju najboljeg studenta:', error);
-    }
-
-    // Brucoši
-    try {
-        const response = await fetch(`${API_URL}/studenti/brucosi`);
-        if (response.ok) {
-            const brucosi = await response.json();
-            const brucosiDiv = document.getElementById('brucosiList');
-            brucosiDiv.innerHTML = '';
-
-            if (brucosi.length === 0) {
-                brucosiDiv.innerHTML = '<p>Nema brucoša</p>';
-            } else {
-                brucosi.forEach(b => {
-                    const prosek = calculateProsek(b.ocene);
-                    brucosiDiv.innerHTML += `
-                        <div class="brucosi-item">
-                            <strong>${b.ime}</strong><br>
-                            Smer: ${b.smer ? b.smer.naziv : 'Nema'}<br>
-                            Prosek: ${prosek.toFixed(2)}
-                        </div>
-                    `;
-                });
-            }
-        }
-    } catch (error) {
-        console.error('Greška pri učitavanju brucoša:', error);
-    }
-
-    // Obavezni predmeti
-    try {
-        const response = await fetch(`${API_URL}/predmeti/obavezni`);
-        if (response.ok) {
-            const obavezni = await response.json();
-            const obavezniDiv = document.getElementById('obavezniList');
-            obavezniDiv.innerHTML = '';
-
-            if (obavezni.length === 0) {
-                obavezniDiv.innerHTML = '<p>Nema obaveznih predmeta</p>';
-            } else {
-                obavezni.forEach(p => {
-                    obavezniDiv.innerHTML += `
-                        <div class="predmet-item">
-                            <strong>${p.naziv}</strong><br>
-                            Poena: ${p.brojPoena} ESPB<br>
-                            Godina: ${p.godina}
-                        </div>
-                    `;
-                });
-            }
-        }
-    } catch (error) {
-        console.error('Greška pri učitavanju obaveznih predmeta:', error);
+        console.error('Failed to load the best student:', error);
+        container.innerHTML = '<p class="is-empty">No student data available.</p>';
     }
 }
 
-// Helper funkcije
+async function renderBrucosi() {
+    const container = document.getElementById('brucosiList');
+
+    try {
+        const brucosi = await fetchJson('/studenti/brucosi');
+
+        if (brucosi.length === 0) {
+            container.innerHTML = '<p class="is-empty">No first-year students recorded.</p>';
+            return;
+        }
+
+        container.innerHTML = brucosi.map(function (b) {
+            return `
+                <div class="tile">
+                    <strong>${escapeHtml(b.ime)}</strong>
+                    <span>${escapeHtml(b.smer ? b.smer.naziv : 'Unassigned')}</span>
+                    <span>GPA ${calculateProsek(b.ocene).toFixed(2)} · Age ${b.brojGodina}</span>
+                </div>
+            `;
+        }).join('');
+    } catch (error) {
+        console.error('Failed to load first-year students:', error);
+        container.innerHTML = '<p class="is-empty">First-year students could not be loaded.</p>';
+    }
+}
+
+async function renderObavezni() {
+    const container = document.getElementById('obavezniList');
+
+    try {
+        const obavezni = await fetchJson('/predmeti/obavezni');
+
+        if (obavezni.length === 0) {
+            container.innerHTML = '<p class="is-empty">No mandatory courses recorded.</p>';
+            return;
+        }
+
+        container.innerHTML = obavezni.map(function (p) {
+            return `
+                <div class="tile">
+                    <strong>${escapeHtml(p.naziv)}</strong>
+                    <span>${p.brojPoena} ECTS · Year ${p.godina}</span>
+                </div>
+            `;
+        }).join('');
+    } catch (error) {
+        console.error('Failed to load mandatory courses:', error);
+        container.innerHTML = '<p class="is-empty">Mandatory courses could not be loaded.</p>';
+    }
+}
+
+/* ---------------------------------------------------------------- utils */
+
 function calculateProsek(ocene) {
     if (!ocene || ocene.length === 0) return 0;
-    const suma = ocene.reduce((acc, val) => acc + val, 0);
+    const suma = ocene.reduce(function (acc, val) { return acc + val; }, 0);
     return suma / ocene.length;
 }
 
-// Zatvaranje modala klikom van njega
-window.onclick = function(event) {
-    if (event.target.classList.contains('modal')) {
-        event.target.style.display = 'none';
-    }
+function initials(name) {
+    return (name || '')
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(function (part) { return part.charAt(0).toUpperCase(); })
+        .join('');
 }
+
+function escapeHtml(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+let toastTimer = null;
+
+function showToast(message, isError) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.toggle('error', Boolean(isError));
+    toast.hidden = false;
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+        toast.hidden = true;
+    }, 4000);
+}
+
+function openModal(id) {
+    document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+}
+
+document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+        document.querySelectorAll('.modal.open').forEach(function (modal) {
+            modal.classList.remove('open');
+        });
+    }
+});
+
+window.addEventListener('click', function (event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.classList.remove('open');
+    }
+});

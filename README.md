@@ -1,66 +1,64 @@
-# 🎓 Univerzitet - University Management System
+# 🎓 Aurelia University · Academic Information System
 
 [![Tests](https://github.com/esoterik60/univerzitet/actions/workflows/tests.yml/badge.svg)](https://github.com/esoterik60/univerzitet/actions/workflows/tests.yml)
 
-A complete web system for managing a university, with a Spring Boot backend and a modern HTML/CSS/JavaScript frontend.
+A university management system with a Spring Boot REST API and an institutional web portal, built as a student project and used as a QA portfolio piece. The interface is branded as **Aurelia University**, a fictional institution.
 
 ## 📋 Project overview
 
-The application supports managing students, subjects, study programmes and departments, with full CRUD functionality, search, filtering and statistics.
+The application manages students, courses, study programmes and departments, with full CRUD functionality, search, filtering and faculty statistics.
 
 ## 🏗️ Architecture
 
 ```
 univerzitet/
-├── univerzitet-backend/     # Spring Boot REST API
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/univerzitet/
-│   │   │   │   ├── config/
-│   │   │   │   ├── controller/
-│   │   │   │   ├── model/
-│   │   │   │   └── repository/
-│   │   │   └── resources/
-│   │   └── test/java/com/univerzitet/   # JUnit + MockMvc tests
-│   ├── pom.xml
-│   └── README.md
+├── START-HERE.bat                # Quick guide
+├── RUNNING-THE-APP.md            # How to start everything
+├── TESTING.md                    # Test coverage + manual QA checklist
+├── univerzitet-backend/          # Spring Boot REST API
+│   ├── src/main/java/com/univerzitet/
+│   │   ├── config/
+│   │   ├── controller/
+│   │   ├── model/
+│   │   └── repository/
+│   ├── src/test/java/com/univerzitet/   # JUnit + MockMvc tests
+│   ├── src/main/resources/application.properties
+│   ├── mvnw / mvnw.cmd           # Maven wrapper
+│   ├── START-APP.bat
+│   └── pom.xml
 │
-└── univerzitet-frontend/    # HTML/CSS/JavaScript
+└── univerzitet-frontend/         # HTML/CSS/JavaScript portal
     ├── index.html
     ├── styles.css
     ├── script.js
+    ├── START-FRONTEND.bat
     └── README.md
 ```
 
 ## ✨ Features
 
 ### Students
-- ✅ List all students with grades and average grade
-- ✅ Add new students
-- ✅ Edit existing students
-- ✅ Delete students
+- ✅ Student records with grades, GPA and study programme
+- ✅ Add new students, edit and delete records
 - ✅ Search students by name
 - ✅ Filter students by study programme
 
-### Subjects
-- ✅ List all subjects
-- ✅ Add new subjects
-- ✅ Edit existing subjects
-- ✅ Delete subjects
-- ✅ Search subjects by name
-- ✅ Filtering (mandatory subjects, by year of study)
+### Courses
+- ✅ Full course catalogue with ECTS credits
+- ✅ Add, edit and delete courses
+- ✅ Search courses by title
+- ✅ Filtering (mandatory courses, by year of study)
 
 ### Study programmes
-- ✅ List all study programmes with statistics
-- ✅ Add new study programmes
-- ✅ Delete study programmes
+- ✅ Programme cards with department and enrolment figures
+- ✅ Add and delete study programmes
 
 ### Statistics
-- ✅ Total number of students, subjects and study programmes
-- ✅ Average grade of all students
-- ✅ Best student (highest average grade)
-- ✅ List of freshmen (students aged 19)
-- ✅ Mandatory subjects (more than 7 ECTS credits)
+- ✅ Total number of students, courses and programmes
+- ✅ Average grade across all records
+- ✅ Student of the semester (highest GPA)
+- ✅ First-year students (age 19)
+- ✅ Mandatory courses (more than 7 ECTS)
 
 ## 🚀 Quick start
 
@@ -68,31 +66,23 @@ univerzitet/
 
 ```bash
 cd univerzitet-backend
-mvn clean install
-mvn spring-boot:run
+./mvnw spring-boot:run      # Windows: mvnw.cmd spring-boot:run
 ```
 
-The backend runs at: **http://localhost:8080**
+Or double-click `univerzitet-backend/START-APP.bat`. The backend runs at **http://localhost:8080**.
 
 ### 2. Start the frontend
 
-**Option A: Live Server (recommended)**
-- Open the `univerzitet-frontend` folder in VS Code
-- Right-click `index.html` → "Open with Live Server"
-- It opens automatically at http://localhost:5500
-
-**Option B: Python HTTP server**
 ```bash
 cd univerzitet-frontend
 python -m http.server 5500
 ```
 
-**Option C: Open directly in the browser**
-- Simply open `univerzitet-frontend/index.html` in a browser
+Or double-click `univerzitet-frontend/START-FRONTEND.bat`. It opens at **http://localhost:5500**.
+
+A step-by-step guide with troubleshooting is in [RUNNING-THE-APP.md](RUNNING-THE-APP.md).
 
 ## 📡 API documentation
-
-The backend exposes a REST API with the following endpoints:
 
 ### Students
 ```
@@ -101,20 +91,22 @@ GET    /api/studenti/{id}         - Student by ID
 POST   /api/studenti              - Add a student
 PUT    /api/studenti/{id}         - Update a student
 DELETE /api/studenti/{id}         - Delete a student
-GET    /api/studenti/brucosi      - Freshmen (students aged 19)
-GET    /api/studenti/najbolji     - Best student
+GET    /api/studenti/brucosi      - First-year students (age 19)
+GET    /api/studenti/najbolji     - Best student by GPA
 GET    /api/studenti/search?ime=  - Search students
+GET    /api/studenti/smer/{smerId} - Students of one programme
 ```
 
-### Subjects
+### Courses
 ```
-GET    /api/predmeti              - All subjects
-GET    /api/predmeti/{id}         - Subject by ID
-POST   /api/predmeti              - Add a subject
-PUT    /api/predmeti/{id}         - Update a subject
-DELETE /api/predmeti/{id}         - Delete a subject
-GET    /api/predmeti/obavezni     - Mandatory subjects
-GET    /api/predmeti/search?naziv= - Search subjects
+GET    /api/predmeti              - All courses
+GET    /api/predmeti/{id}         - Course by ID
+POST   /api/predmeti              - Add a course
+PUT    /api/predmeti/{id}         - Update a course
+DELETE /api/predmeti/{id}         - Delete a course
+GET    /api/predmeti/obavezni     - Mandatory courses (> 7 ECTS)
+GET    /api/predmeti/search?naziv= - Search courses
+GET    /api/predmeti/godina/{godina} - Courses of a study year
 ```
 
 ### Study programmes and departments
@@ -129,35 +121,29 @@ POST   /api/departmani            - Add a department
 
 ## 🗄️ Database
 
-The project uses an **H2 in-memory database** with automatic test data loading.
+The project uses an **H2 in-memory database** with automatic seed data.
 
-**Accessing the H2 console:**
+**H2 console:**
 - URL: http://localhost:8080/h2-console
 - JDBC URL: `jdbc:h2:mem:univerzitetdb`
 - Username: `sa`
 - Password: (leave empty)
 
-### Test data
+### Seed data
 
-**Departments:**
-- PMF - Mathematics
-- PMF - Biology
-- FON
+**Departments:** PMF - Mathematics, PMF - Biology, FON
 
-**Study programmes:**
-- Information Technologies (IT)
-- Applied Mathematics
-- Molecular Biology
+**Study programmes:** Information Technologies (IT), Applied Mathematics, Molecular Biology
 
 **Students:**
-1. Marko Marković (IT, 19 years, average: 9.0)
-2. Jovana Jovanović (Mathematics, 20 years, average: 9.83)
-3. Petar Petrović (IT, 19 years, average: 7.17)
-4. Ana Anić (Mathematics, 21 years, average: 9.5)
-5. Nikola Nikolić (IT, 20 years, average: 8.5)
-6. Milica Milić (Biology, 19 years, average: 9.83)
+1. Marko Marković (IT, 19, GPA 9.0)
+2. Jovana Jovanović (Mathematics, 20, GPA 9.83)
+3. Petar Petrović (IT, 19, GPA 7.17)
+4. Ana Anić (Mathematics, 21, GPA 9.5)
+5. Nikola Nikolić (IT, 20, GPA 8.5)
+6. Milica Milić (Biology, 19, GPA 9.83)
 
-**Subjects:**
+**Courses:**
 - Matematika 1 (8 ECTS, year 1)
 - Fizika (6 ECTS, year 1)
 - Programiranje (9 ECTS, year 1)
@@ -173,30 +159,29 @@ The project uses an **H2 in-memory database** with automatic test data loading.
 - 🍃 Spring Boot 3.2.0
 - 📊 Spring Data JPA
 - 🗄️ H2 Database
-- 📦 Maven
+- 📦 Maven (wrapper included)
 
 ### Frontend
 - 🌐 HTML5
-- 🎨 CSS3 (Flexbox, Grid, animations)
+- 🎨 CSS3 (custom properties, Flexbox, Grid)
 - ⚡ Vanilla JavaScript (ES6+)
 - 🔄 Fetch API
 
-## 🎨 Frontend design
+## 🎨 Interface
 
-- **Modern colour palette**: purple-blue gradient
-- **Animations**: smooth hover effects and transitions
-- **Responsive**: optimised for desktop, tablet and mobile devices
-- **Intuitive UX**: modals for data entry, real-time search
-- **Dark on light**: readable contrast with white card backgrounds
+The portal follows an academic institutional style rather than a generic dashboard:
+
+- **Palette**: deep navy (`#0d2743`), brass gold (`#c2a253`) and warm paper (`#fbf9f4`)
+- **Masthead**: university crest, wordmark, academic year and a dark navigation bar
+- **Content**: bordered panels, uppercase table headers, programme tags, GPA pills and status badges
+- **Feedback**: toast notifications, offline banner when the API is unavailable
+- **Responsive**: desktop, tablet and mobile layouts
 
 ## 📝 Usage examples
 
 ### Adding a student
 
-**Frontend:**
-1. Click the "Studenti" tab
-2. Click "➕ Dodaj studenta"
-3. Fill in the form and click "Sačuvaj"
+**Frontend:** Students → "+ New student" → fill the form → "Save student"
 
 **API:**
 ```bash
@@ -212,27 +197,19 @@ curl -X POST http://localhost:8080/api/studenti \
 
 ### Searching students
 
-**Frontend:**
-- Type a name into the search box in the "Studenti" tab
-
-**API:**
 ```bash
 curl http://localhost:8080/api/studenti/search?ime=Marko
 ```
 
 ### Best student
 
-**Frontend:**
-- Open the "Statistika" tab - it automatically shows the best student
-
-**API:**
 ```bash
 curl http://localhost:8080/api/studenti/najbolji
 ```
 
 ## 🧪 Tests
 
-The project has **51 automated tests** (JUnit 5 + MockMvc) covering the REST API and the business logic. They run on every push through GitHub Actions (see the badge at the top of this file).
+The project has **51 automated tests** (JUnit 5 + MockMvc) covering the REST API and the business logic. They run on every push through GitHub Actions (badge at the top of this file).
 
 ```bash
 cd univerzitet-backend
@@ -268,18 +245,17 @@ const API_URL = 'http://localhost:8081/api';
 java -version
 ```
 
-## 📦 Dependency installation
+## 📦 Dependencies
 
 ### Backend
 ```bash
-# Maven downloads dependencies automatically
-mvn clean install
+# The Maven wrapper downloads everything on first run
+./mvnw clean install
 ```
 
 ### Frontend
 ```bash
-# No dependencies - vanilla JavaScript!
-# Just open index.html in a browser
+# No dependencies - vanilla JavaScript
 ```
 
 ## 🔐 Security
@@ -300,11 +276,4 @@ This project was built for educational purposes - feel free to use it! 🎓
 
 ## 👨‍💻 Author
 
-Created by: Jovan  
-Date: 11 November 2026
-
----
-
-**Enjoy using the system! 🚀**
-
-If you have questions or run into problems, check the README files in each folder for more details.
+Created by: Jovan

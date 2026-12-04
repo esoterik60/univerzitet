@@ -1,4 +1,4 @@
-# 🧪 TESTING - Univerzitet project
+# 🧪 TESTING - University management project
 
 The project contains automated tests for the backend REST API and a manual QA checklist for the frontend.
 
