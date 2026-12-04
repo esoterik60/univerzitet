@@ -1,26 +1,27 @@
-# 🎓 Univerzitet - Sistem za upravljanje
+# 🎓 Univerzitet - University Management System
 
-Kompletan web sistem za upravljanje univerzitetom sa Spring Boot backendom i modernim HTML/CSS/JavaScript frontendom.
+[![Tests](https://github.com/esoterik60/univerzitet/actions/workflows/tests.yml/badge.svg)](https://github.com/esoterik60/univerzitet/actions/workflows/tests.yml)
 
-## 📋 Pregled projekta
+A complete web system for managing a university, with a Spring Boot backend and a modern HTML/CSS/JavaScript frontend.
 
-Ova aplikacija omogućava upravljanje studentima, predmetima, smerovima i departmanima univerziteta sa punom CRUD funkcionalnosti, pretragom, filtiranjem i statistikom.
+## 📋 Project overview
 
-## 🏗️ Arhitektura
+The application supports managing students, subjects, study programmes and departments, with full CRUD functionality, search, filtering and statistics.
+
+## 🏗️ Architecture
 
 ```
-univerzitet-project/
+univerzitet/
 ├── univerzitet-backend/     # Spring Boot REST API
 │   ├── src/
-│   │   └── main/
-│   │       ├── java/com/univerzitet/
-│   │       │   ├── config/
-│   │       │   ├── controller/
-│   │       │   ├── model/
-│   │       │   └── repository/
-│   │       └── resources/
-│   ├── pom.xml
-│   ├── src/test/java/com/univerzitet/   # JUnit + MockMvc testovi
+│   │   ├── main/
+│   │   │   ├── java/com/univerzitet/
+│   │   │   │   ├── config/
+│   │   │   │   ├── controller/
+│   │   │   │   ├── model/
+│   │   │   │   └── repository/
+│   │   │   └── resources/
+│   │   └── test/java/com/univerzitet/   # JUnit + MockMvc tests
 │   ├── pom.xml
 │   └── README.md
 │
@@ -31,39 +32,39 @@ univerzitet-project/
     └── README.md
 ```
 
-## ✨ Funkcionalnosti
+## ✨ Features
 
-### Studenti
-- ✅ Prikaz svih studenata sa ocenama i prosekom
-- ✅ Dodavanje novih studenata
-- ✅ Izmena postojećih studenata
-- ✅ Brisanje studenata
-- ✅ Pretraga studenata po imenu
-- ✅ Filtriranje studenata po smeru
+### Students
+- ✅ List all students with grades and average grade
+- ✅ Add new students
+- ✅ Edit existing students
+- ✅ Delete students
+- ✅ Search students by name
+- ✅ Filter students by study programme
 
-### Predmeti
-- ✅ Prikaz svih predmeta
-- ✅ Dodavanje novih predmeta
-- ✅ Izmena postojećih predmeta
-- ✅ Brisanje predmeta
-- ✅ Pretraga predmeta po nazivu
-- ✅ Filtriranje (obavezni predmeti, po godini studija)
+### Subjects
+- ✅ List all subjects
+- ✅ Add new subjects
+- ✅ Edit existing subjects
+- ✅ Delete subjects
+- ✅ Search subjects by name
+- ✅ Filtering (mandatory subjects, by year of study)
 
-### Smerovi
-- ✅ Prikaz svih smerova sa statistikom
-- ✅ Dodavanje novih smerova
-- ✅ Brisanje smerova
+### Study programmes
+- ✅ List all study programmes with statistics
+- ✅ Add new study programmes
+- ✅ Delete study programmes
 
-### Statistika
-- ✅ Ukupan broj studenata, predmeta i smerova
-- ✅ Prosečna ocena svih studenata
-- ✅ Najbolji student (najveći prosek)
-- ✅ Lista brucoša (studenti sa 19 godina)
-- ✅ Obavezni predmeti (>7 ESPB poena)
+### Statistics
+- ✅ Total number of students, subjects and study programmes
+- ✅ Average grade of all students
+- ✅ Best student (highest average grade)
+- ✅ List of freshmen (students aged 19)
+- ✅ Mandatory subjects (more than 7 ECTS credits)
 
-## 🚀 Brzo pokretanje
+## 🚀 Quick start
 
-### 1. Pokreni Backend
+### 1. Start the backend
 
 ```bash
 cd univerzitet-backend
@@ -71,101 +72,101 @@ mvn clean install
 mvn spring-boot:run
 ```
 
-Backend će biti pokrenut na: **http://localhost:8080**
+The backend runs at: **http://localhost:8080**
 
-### 2. Pokreni Frontend
+### 2. Start the frontend
 
-**Opcija A: Live Server (preporučeno)**
-- Otvori `univerzitet-frontend` folder u VS Code
-- Desni klik na `index.html` → "Open with Live Server"
-- Automatski se otvara na http://localhost:5500
+**Option A: Live Server (recommended)**
+- Open the `univerzitet-frontend` folder in VS Code
+- Right-click `index.html` → "Open with Live Server"
+- It opens automatically at http://localhost:5500
 
-**Opcija B: Python HTTP Server**
+**Option B: Python HTTP server**
 ```bash
 cd univerzitet-frontend
 python -m http.server 5500
 ```
 
-**Opcija C: Direktno u browser-u**
-- Jednostavno otvori `univerzitet-frontend/index.html` u browser-u
+**Option C: Open directly in the browser**
+- Simply open `univerzitet-frontend/index.html` in a browser
 
-## 📡 API Dokumentacija
+## 📡 API documentation
 
-Backend pruža REST API sa sledećim endpoint-ima:
+The backend exposes a REST API with the following endpoints:
 
-### Studenti
+### Students
 ```
-GET    /api/studenti              - Svi studenti
-GET    /api/studenti/{id}         - Student po ID-u
-POST   /api/studenti              - Dodaj studenta
-PUT    /api/studenti/{id}         - Izmeni studenta
-DELETE /api/studenti/{id}         - Obriši studenta
-GET    /api/studenti/brucosi      - Brucoši (19 godina)
-GET    /api/studenti/najbolji     - Najbolji student
-GET    /api/studenti/search?ime=  - Pretraži studente
-```
-
-### Predmeti
-```
-GET    /api/predmeti              - Svi predmeti
-GET    /api/predmeti/{id}         - Predmet po ID-u
-POST   /api/predmeti              - Dodaj predmet
-PUT    /api/predmeti/{id}         - Izmeni predmet
-DELETE /api/predmeti/{id}         - Obriši predmet
-GET    /api/predmeti/obavezni     - Obavezni predmeti
-GET    /api/predmeti/search?naziv= - Pretraži predmete
+GET    /api/studenti              - All students
+GET    /api/studenti/{id}         - Student by ID
+POST   /api/studenti              - Add a student
+PUT    /api/studenti/{id}         - Update a student
+DELETE /api/studenti/{id}         - Delete a student
+GET    /api/studenti/brucosi      - Freshmen (students aged 19)
+GET    /api/studenti/najbolji     - Best student
+GET    /api/studenti/search?ime=  - Search students
 ```
 
-### Smerovi i Departmani
+### Subjects
 ```
-GET    /api/smerovi               - Svi smerovi
-POST   /api/smerovi               - Dodaj smer
-DELETE /api/smerovi/{id}          - Obriši smer
-
-GET    /api/departmani            - Svi departmani
-POST   /api/departmani            - Dodaj departman
+GET    /api/predmeti              - All subjects
+GET    /api/predmeti/{id}         - Subject by ID
+POST   /api/predmeti              - Add a subject
+PUT    /api/predmeti/{id}         - Update a subject
+DELETE /api/predmeti/{id}         - Delete a subject
+GET    /api/predmeti/obavezni     - Mandatory subjects
+GET    /api/predmeti/search?naziv= - Search subjects
 ```
 
-## 🗄️ Baza podataka
+### Study programmes and departments
+```
+GET    /api/smerovi               - All study programmes
+POST   /api/smerovi               - Add a study programme
+DELETE /api/smerovi/{id}          - Delete a study programme
 
-Projekat koristi **H2 In-Memory bazu podataka** sa automatskim učitavanjem test podataka.
+GET    /api/departmani            - All departments
+POST   /api/departmani            - Add a department
+```
 
-**Pristup H2 konzoli:**
+## 🗄️ Database
+
+The project uses an **H2 in-memory database** with automatic test data loading.
+
+**Accessing the H2 console:**
 - URL: http://localhost:8080/h2-console
 - JDBC URL: `jdbc:h2:mem:univerzitetdb`
 - Username: `sa`
-- Password: (ostavi prazno)
+- Password: (leave empty)
 
-### Test podaci
+### Test data
 
-**Departmani:**
-- PMF - Matematika
-- PMF - Biologija
+**Departments:**
+- PMF - Mathematics
+- PMF - Biology
 - FON
 
-**Smerovi:**
-- Informacione tehnologije (IT)
-- Primenjena matematika
-- Molekularna biologija
+**Study programmes:**
+- Information Technologies (IT)
+- Applied Mathematics
+- Molecular Biology
 
-**Studenti:**
-1. Marko Marković (IT, 19 god, prosek: 9.0)
-2. Jovana Jovanović (Matematika, 20 god, prosek: 9.83)
-3. Petar Petrović (IT, 19 god, prosek: 7.17)
-4. Ana Anić (Matematika, 21 god, prosek: 9.5)
-5. Nikola Nikolić (IT, 20 god, prosek: 8.5)
-6. Milica Milić (Biologija, 19 god, prosek: 9.83)
+**Students:**
+1. Marko Marković (IT, 19 years, average: 9.0)
+2. Jovana Jovanović (Mathematics, 20 years, average: 9.83)
+3. Petar Petrović (IT, 19 years, average: 7.17)
+4. Ana Anić (Mathematics, 21 years, average: 9.5)
+5. Nikola Nikolić (IT, 20 years, average: 8.5)
+6. Milica Milić (Biology, 19 years, average: 9.83)
 
-**Predmeti:**
-- Matematika 1 (8 ESPB, 1. godina)
-- Fizika (6 ESPB, 1. godina)
-- Programiranje (9 ESPB, 1. godina)
-- Engleski (2 ESPB, 1. godina)
-- Baze podataka (8 ESPB, 2. godina)
-- Algoritmi (10 ESPB, 2. godina)
-- Web programiranje (7 ESPB, 2. godina)
+**Subjects:**
+- Matematika 1 (8 ECTS, year 1)
+- Fizika (6 ECTS, year 1)
+- Programiranje (9 ECTS, year 1)
+- Engleski (2 ECTS, year 1)
+- Baze podataka (8 ECTS, year 2)
+- Algoritmi (10 ECTS, year 2)
+- Web programiranje (7 ECTS, year 2)
 
-## 🔧 Tehnologije
+## 🔧 Technologies
 
 ### Backend
 - ☕ Java 17
@@ -176,26 +177,26 @@ Projekat koristi **H2 In-Memory bazu podataka** sa automatskim učitavanjem test
 
 ### Frontend
 - 🌐 HTML5
-- 🎨 CSS3 (Flexbox, Grid, Animacije)
+- 🎨 CSS3 (Flexbox, Grid, animations)
 - ⚡ Vanilla JavaScript (ES6+)
 - 🔄 Fetch API
 
-## 🎨 Frontend Dizajn
+## 🎨 Frontend design
 
-- **Moderna paleta boja**: Ljubičasto-plavi gradient
-- **Animacije**: Smooth hover efekti i transicije
-- **Responsive**: Optimizovano za desktop, tablet i mobilne uređaje
-- **Intuitivni UX**: Modali za unos podataka, real-time pretraga
-- **Dark on Light**: Čitljiv kontrast sa belom pozadinom kartica
+- **Modern colour palette**: purple-blue gradient
+- **Animations**: smooth hover effects and transitions
+- **Responsive**: optimised for desktop, tablet and mobile devices
+- **Intuitive UX**: modals for data entry, real-time search
+- **Dark on light**: readable contrast with white card backgrounds
 
-## 📝 Primeri korišćenja
+## 📝 Usage examples
 
-### Dodavanje studenta
+### Adding a student
 
 **Frontend:**
-1. Klikni na "Studenti" tab
-2. Klikni "➕ Dodaj studenta"
-3. Popuni formu i klikni "Sačuvaj"
+1. Click the "Studenti" tab
+2. Click "➕ Dodaj studenta"
+3. Fill in the form and click "Sačuvaj"
 
 **API:**
 ```bash
@@ -209,101 +210,101 @@ curl -X POST http://localhost:8080/api/studenti \
   }'
 ```
 
-### Pretraga studenata
+### Searching students
 
 **Frontend:**
-- Upiši ime u search box u "Studenti" tabu
+- Type a name into the search box in the "Studenti" tab
 
 **API:**
 ```bash
 curl http://localhost:8080/api/studenti/search?ime=Marko
 ```
 
-### Najbolji student
+### Best student
 
 **Frontend:**
-- Otvori "Statistika" tab - automatski prikazuje najboljeg studenta
+- Open the "Statistika" tab - it automatically shows the best student
 
 **API:**
 ```bash
 curl http://localhost:8080/api/studenti/najbolji
 ```
 
-## 🧪 Testovi
+## 🧪 Tests
 
-Projekat ima **51 automatizovani test** (JUnit 5 + MockMvc) koji pokrivaju REST API i poslovnu logiku.
+The project has **51 automated tests** (JUnit 5 + MockMvc) covering the REST API and the business logic. They run on every push through GitHub Actions (see the badge at the top of this file).
 
 ```bash
 cd univerzitet-backend
 mvn test
 ```
 
-Testovi koriste odvojenu H2 bazu i ne utiču na podatke iz razvojne baze. Detaljan opis pokrivenosti i ručna QA checklista su u **[TESTIRANJE.md](TESTIRANJE.md)**.
+The tests use a separate H2 database and do not affect development data. A detailed coverage description and a manual QA checklist are in **[TESTING.md](TESTING.md)**.
 
 ## 🐛 Troubleshooting
 
-### Backend ne može da se pokrene
-**Problem:** Port 8080 je zauzet  
-**Rešenje:** Izmeni port u `application.properties`:
+### The backend won't start
+**Problem:** Port 8080 is already in use  
+**Solution:** Change the port in `application.properties`:
 ```properties
 server.port=8081
 ```
-Takođe izmeni u frontendu (`script.js`):
+Also change it in the frontend (`script.js`):
 ```javascript
 const API_URL = 'http://localhost:8081/api';
 ```
 
-### Frontend ne prikazuje podatke
-**Problem:** CORS greška ili backend nije pokrenut  
-**Rešenje:**
-1. Proveri da li je backend pokrenut: http://localhost:8080/api/studenti
-2. Otvori Developer Console (F12) za detaljne greške
-3. Backend već ima omogućen CORS za sve origine
+### The frontend shows no data
+**Problem:** CORS error or the backend is not running  
+**Solution:**
+1. Check that the backend is running: http://localhost:8080/api/studenti
+2. Open the Developer Console (F12) for detailed errors
+3. The backend already enables CORS for all origins
 
-### Java verzija
-**Problem:** Nekompatibilna Java verzija  
-**Rešenje:** Instaliraj Java 17 ili noviju:
+### Java version
+**Problem:** Incompatible Java version  
+**Solution:** Install Java 17 or newer:
 ```bash
 java -version
 ```
 
-## 📦 Instalacija zavisnosti
+## 📦 Dependency installation
 
 ### Backend
 ```bash
-# Maven automatski preuzima zavisnosti
+# Maven downloads dependencies automatically
 mvn clean install
 ```
 
 ### Frontend
 ```bash
-# Nema zavisnosti - vanilla JavaScript!
-# Samo otvori index.html u browser-u
+# No dependencies - vanilla JavaScript!
+# Just open index.html in a browser
 ```
 
-## 🔐 Bezbednost
+## 🔐 Security
 
-⚠️ **NAPOMENA:** Ova aplikacija je razvijena za edukativne svrhe.
+⚠️ **NOTE:** This application was built for educational purposes.
 
-Za produkciju bi trebalo dodati:
-- Autentifikaciju i autorizaciju (Spring Security)
+For production you would need to add:
+- Authentication and authorisation (Spring Security)
 - HTTPS
-- Validaciju unosa na backendu
-- CSRF zaštitu
+- Input validation on the backend
+- CSRF protection
 - Rate limiting
-- Logging i monitoring
+- Logging and monitoring
 
-## 📄 Licenca
+## 📄 License
 
-Ovaj projekat je napravljen za edukativne svrhe - koristi ga slobodno! 🎓
+This project was built for educational purposes - feel free to use it! 🎓
 
-## 👨‍💻 Autor
+## 👨‍💻 Author
 
-Kreirao: Jovan  
-Datum: 11. Novembar 2026.
+Created by: Jovan  
+Date: 11 November 2026
 
 ---
 
-**Uživaj u korišćenju sistema! 🚀**
+**Enjoy using the system! 🚀**
 
-Ako imaš pitanja ili problem, proveri README fajlove u svakom folderu za detaljnije informacije.
+If you have questions or run into problems, check the README files in each folder for more details.
